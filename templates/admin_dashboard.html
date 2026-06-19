@@ -1,0 +1,750 @@
+{% extends "base.html" %}
+
+{% block title %}MEASI IT Alumni Portal - Admin Control Panel{% endblock %}
+
+{% block content %}
+<section class="py-10 bg-slate-50 min-h-[85vh]" x-data="adminDashboard()">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-200 pb-5 gap-4">
+            <div>
+                <h1 class="font-outfit font-extrabold text-3xl text-brand-navy">Admin Control Panel</h1>
+                <p class="text-sm text-slate-500 mt-1">Manage alumni credentials, approve portal staff access, and track directory updates.</p>
+            </div>
+            
+            <!-- Quick Action button -->
+            <div class="flex flex-wrap gap-2">
+                <button @click="addAlumniModalOpen = true" class="bg-brand-blue hover:bg-brand-bluelight text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center space-x-2">
+                    <i class="fa-solid fa-user-plus text-brand-gold"></i>
+                    <span>Add New Alumni</span>
+                </button>
+                <button @click="addContributionModalOpen = true" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center space-x-2">
+                    <i class="fa-solid fa-hand-holding-dollar text-brand-gold"></i>
+                    <span>Log Contribution</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Layout Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            
+            <!-- Dashboard Navigation Sidebar Card -->
+            <div class="bg-white border border-slate-100 shadow-xl rounded-2xl p-4 h-fit space-y-2">
+                <button @click="activeTab = 'alumni'" 
+                        class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-bold transition-all text-left"
+                        :class="activeTab === 'alumni' ? 'bg-brand-blue text-white shadow-md' : 'text-slate-600 hover:bg-slate-100'">
+                    <i class="fa-solid fa-users w-5 text-center" :class="activeTab === 'alumni' ? 'text-brand-gold' : 'text-slate-400'"></i>
+                    <span>Alumni Database</span>
+                </button>
+                <button @click="activeTab = 'csv'" 
+                        class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-bold transition-all text-left"
+                        :class="activeTab === 'csv' ? 'bg-brand-blue text-white shadow-md' : 'text-slate-600 hover:bg-slate-100'">
+                    <i class="fa-solid fa-file-csv w-5 text-center" :class="activeTab === 'csv' ? 'text-brand-gold' : 'text-slate-400'"></i>
+                    <span>Bulk Import CSV</span>
+                </button>
+                <button @click="activeTab = 'staff'" 
+                        class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-bold transition-all text-left"
+                        :class="activeTab === 'staff' ? 'bg-brand-blue text-white shadow-md' : 'text-slate-600 hover:bg-slate-100'">
+                    <i class="fa-solid fa-user-shield w-5 text-center" :class="activeTab === 'staff' ? 'text-brand-gold' : 'text-slate-400'"></i>
+                    <span>Manage Portal Staff</span>
+                </button>
+                <button @click="activeTab = 'contributions'" 
+                        class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-bold transition-all text-left"
+                        :class="activeTab === 'contributions' ? 'bg-brand-blue text-white shadow-md' : 'text-slate-600 hover:bg-slate-100'">
+                    <i class="fa-solid fa-hand-holding-heart w-5 text-center" :class="activeTab === 'contributions' ? 'text-brand-gold' : 'text-slate-400'"></i>
+                    <span>Contributions</span>
+                </button>
+            </div>
+
+            <!-- Tab Contents Card (Right side) -->
+            <div class="lg:col-span-3 bg-white border border-slate-100 shadow-xl rounded-3xl p-6 sm:p-8 min-h-[500px]">
+                
+                <!-- TAB 1: Alumni Database -->
+                <div x-show="activeTab === 'alumni'" class="space-y-6">
+                    <div class="flex items-center justify-between border-b pb-4 border-slate-100">
+                        <h3 class="font-outfit font-extrabold text-xl text-brand-navy">Alumni Directory Records</h3>
+                        <span class="text-xs font-bold bg-slate-100 text-slate-500 px-3 py-1 rounded-full uppercase tracking-wider" x-text="`${alumni.length} entries`"></span>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-4 py-3">Roll No</th>
+                                    <th class="px-4 py-3">Name</th>
+                                    <th class="px-4 py-3">Batch</th>
+                                    <th class="px-4 py-3">Employment</th>
+                                    <th class="px-4 py-3">Company</th>
+                                    <th class="px-4 py-3 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                {% for alum in alumni %}
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="px-4 py-3 font-semibold text-slate-500">{{ alum.rollnumber }}</td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center space-x-3">
+                                            <img src="{{ alum.photo_url }}" alt="{{ alum.name }}" class="w-8 h-8 rounded-lg object-cover bg-slate-100 border shadow-xs">
+                                            <span class="font-bold text-slate-900">{{ alum.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3">{{ alum.batch }}</td>
+                                    <td class="px-4 py-3 text-xs">
+                                        <span class="px-2 py-0.5 rounded-full font-semibold border {{ 'bg-green-50 text-green-700 border-green-200' if alum.employment_status == 'Employed' else 'bg-slate-100 text-slate-600 border-slate-200' }}">
+                                            {{ alum.employment_status }}
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3 font-medium text-brand-blue">{{ alum.company_name or '-' }}</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <div class="flex items-center justify-center space-x-2">
+                                            <!-- View Details Action -->
+                                            <button @click="viewDetails('{{ alum.id }}')" class="p-1.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-blue-700 transition" title="View details">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </button>
+                                            
+                                            <!-- Edit Details Action -->
+                                            <button @click="openEditAlumni(alumni.find(a => a.id === '{{ alum.id }}'))" class="p-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg text-amber-600 transition" title="Modify record">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+                                            
+                                            <!-- Delete Action -->
+                                            <form action="{{ url_for('delete_alumni', alumni_id=alum.id) }}" method="POST" onsubmit="return confirm('Delete this alumni record and their contributions? This cannot be undone.');">
+                                                <button type="submit" class="p-1.5 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg text-red-600 transition" title="Delete record">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-12 text-slate-400">No alumni loaded. Seeding initial data is recommended.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Bulk Import CSV -->
+                <div x-show="activeTab === 'csv'" class="space-y-6" style="display: none;">
+                    <div class="border-b pb-4 border-slate-100">
+                        <h3 class="font-outfit font-extrabold text-xl text-brand-navy">Bulk Alumni Importer</h3>
+                        <p class="text-xs text-slate-400 mt-1">Upload a CSV file containing alumni attributes to populate or update the directory in bulk.</p>
+                    </div>
+
+                    <!-- Guidelines -->
+                    <div class="p-6 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+                        <h4 class="font-bold text-sm text-brand-navy uppercase tracking-wider"><i class="fa-solid fa-circle-info text-brand-gold mr-2"></i>Formatting Guidelines</h4>
+                        <ul class="text-xs text-slate-600 space-y-2 list-disc pl-4 leading-relaxed">
+                            <li>The file MUST be in standard <strong>.csv</strong> format (comma delimited).</li>
+                            <li>The CSV file headers must match exactly: <code class="bg-white border px-1.5 py-0.5 rounded font-mono font-bold text-slate-800">rollnumber,name,batch,email,phone,employment_status,designation,company_name,company_location</code>.</li>
+                            <li>Roll numbers must be unique. If a roll number matches an existing database entry, the record will be updated (upserted).</li>
+                        </ul>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-6 bg-brand-navy/5 p-6 rounded-2xl border border-brand-blue/10">
+                        <div class="space-y-1 text-center sm:text-left">
+                            <span class="text-xs font-bold text-brand-blue uppercase tracking-wider">CSV Data Template</span>
+                            <p class="text-xs text-slate-500 leading-snug">Download the structured CSV template with prefilled column headers.</p>
+                        </div>
+                        <a href="{{ url_for('export_template') }}" class="bg-brand-blue hover:bg-brand-bluelight text-white font-bold px-5 py-3 rounded-xl text-xs shadow-md transition flex items-center space-x-2 shrink-0">
+                            <i class="fa-solid fa-download text-brand-gold"></i>
+                            <span>Download CSV Template</span>
+                        </a>
+                    </div>
+
+                    <!-- Upload Form -->
+                    <form action="{{ url_for('import_csv') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Select CSV file</label>
+                            <input type="file" name="csv_file" accept=".csv" required 
+                                   class="w-full border-2 border-dashed border-slate-200 hover:border-brand-blue rounded-2xl p-6 text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-brand-gold/20 file:text-brand-navy hover:file:brightness-95 file:cursor-pointer transition">
+                        </div>
+                        
+                        <button type="submit" class="bg-gradient-to-r from-brand-blue to-brand-navy text-white font-extrabold px-6 py-3.5 rounded-xl text-sm transition flex items-center space-x-2 shadow-lg">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span>Upload & Process CSV</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- TAB 3: Manage Portal Staff -->
+                <div x-show="activeTab === 'staff'" class="space-y-6" style="display: none;">
+                    <div class="flex items-center justify-between border-b pb-4 border-slate-100">
+                        <h3 class="font-outfit font-extrabold text-xl text-brand-navy">Staff & Admin Users</h3>
+                        <span class="text-xs font-bold bg-slate-100 text-slate-500 px-3 py-1 rounded-full uppercase tracking-wider" x-text="`${staff.length} registered`"></span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-4 py-3">Name</th>
+                                    <th class="px-4 py-3">Email</th>
+                                    <th class="px-4 py-3">Phone</th>
+                                    <th class="px-4 py-3">Role</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                {% for s in staff %}
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="px-4 py-3 font-bold text-slate-900">{{ s.name }}</td>
+                                    <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ s.email }}</td>
+                                    <td class="px-4 py-3 text-slate-600">{{ s.phone or '-' }}</td>
+                                    <td class="px-4 py-3">
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ 'bg-indigo-50 text-indigo-700 border border-indigo-200' if s.role == 'Admin' else 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                                            {{ s.role }}
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border {{ 'bg-green-50 text-green-700 border-green-200' if s.status == 'approved' else 'bg-yellow-50 text-yellow-700 border-yellow-200' if s.status == 'pending' else 'bg-red-50 text-red-700 border-red-200' }}">
+                                            {{ s.status }}
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3 text-center">
+                                        <div class="flex items-center justify-center space-x-1">
+                                            <!-- Approve Button (Only for pending) -->
+                                            {% if s.status == 'pending' %}
+                                            <form action="{{ url_for('approve_staff', staff_id=s.id) }}" method="POST">
+                                                <button type="submit" class="p-1 bg-green-50 hover:bg-green-100 border border-green-200 rounded-lg text-green-700 text-xs font-bold px-2.5 py-1.5 transition" title="Approve Request">
+                                                    <i class="fa-solid fa-circle-check mr-1"></i> Approve
+                                                </button>
+                                            </form>
+                                            
+                                            <!-- Reject Button -->
+                                            <form action="{{ url_for('reject_staff', staff_id=s.id) }}" method="POST" onsubmit="return confirm('Reject and delete this staff registration application?');">
+                                                <button type="submit" class="p-1 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg text-red-600 text-xs font-bold px-2.5 py-1.5 transition" title="Reject request">
+                                                    <i class="fa-solid fa-circle-xmark mr-1"></i> Reject
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                            
+                                            <!-- Edit Settings Action -->
+                                            <button @click="openEditStaff(staff.find(st => st.id === '{{ s.id }}'))" class="p-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg text-amber-600 transition" title="Edit permissions">
+                                                <i class="fa-solid fa-user-gear"></i>
+                                            </button>
+                                            
+                                            <!-- Delete user (Only if it's not the current logged-in user) -->
+                                            {% if s.id != current_user.id %}
+                                            <form action="{{ url_for('delete_staff', staff_id=s.id) }}" method="POST" onsubmit="return confirm('Delete this staff account permanently?');">
+                                                <button type="submit" class="p-1.5 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg text-red-600 transition" title="Delete staff user">
+                                                    <i class="fa-solid fa-trash-can"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-12 text-slate-400">No staff members found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 4: Contributions -->
+                <div x-show="activeTab === 'contributions'" class="space-y-6" style="display: none;">
+                    <div class="flex items-center justify-between border-b pb-4 border-slate-100">
+                        <h3 class="font-outfit font-extrabold text-xl text-brand-navy">Recorded Contributions</h3>
+                        <span class="text-xs font-bold bg-slate-100 text-slate-500 px-3 py-1 rounded-full uppercase tracking-wider" x-text="`${contributions.length} recorded`"></span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-4 py-3">Alumni</th>
+                                    <th class="px-4 py-3">Title</th>
+                                    <th class="px-4 py-3">Type</th>
+                                    <th class="px-4 py-3">Date</th>
+                                    <th class="px-4 py-3">Amount</th>
+                                    <th class="px-4 py-3 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                {% for c in contributions %}
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-col">
+                                            <span class="font-bold text-slate-900">{{ c.alumni_name }}</span>
+                                            <span class="text-xs text-slate-400 font-mono">{{ c.alumni_roll }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3 font-medium text-slate-800">{{ c.title }}</td>
+                                    <td class="px-4 py-3 text-xs">
+                                        <span class="px-2.5 py-0.5 rounded-full font-bold bg-blue-50 text-brand-blue border border-blue-100">
+                                            {{ c.type }}
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3 text-slate-500">{{ c.date.strftime('%d-%b-%Y') if c.date else '-' }}</td>
+                                    <td class="px-4 py-3 font-outfit font-bold text-emerald-600">INR {{ c.amount }}</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <form action="{{ url_for('delete_contribution', contrib_id=c.id) }}" method="POST" onsubmit="return confirm('Delete this contribution record?');">
+                                            <button type="submit" class="p-1.5 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg text-red-600 transition" title="Delete Contribution">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-12 text-slate-400">No recorded contributions found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL 1: Add Alumni Modal -->
+    <div class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-brand-navy/60 backdrop-blur-sm animate-fade-in" 
+         x-show="addAlumniModalOpen" 
+         style="display: none;">
+        
+        <div class="bg-white rounded-3xl max-w-2xl w-full border border-slate-100 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+             @click.away="addAlumniModalOpen = false">
+            
+            <div class="bg-gradient-to-r from-brand-blue to-brand-navy px-6 py-4 flex justify-between items-center text-white shrink-0">
+                <h3 class="font-outfit font-extrabold text-xl text-brand-gold"><i class="fa-solid fa-user-plus mr-2"></i>Add Alumni Profile</h3>
+                <button @click="addAlumniModalOpen = false" class="text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form action="{{ url_for('add_alumni') }}" method="POST" enctype="multipart/form-data" class="overflow-y-auto flex-grow p-6 space-y-6">
+                <!-- Form Inputs Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Roll Number *</label>
+                        <input type="text" name="rollnumber" required placeholder="IT202301" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Full Name *</label>
+                        <input type="text" name="name" required placeholder="John Doe" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Graduation Year / Batch *</label>
+                        <input type="text" name="batch" required placeholder="2023" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Email Address *</label>
+                        <input type="email" name="email" required placeholder="johndoe@example.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Phone Number</label>
+                        <input type="tel" name="phone" placeholder="9876543210" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Employment Status</label>
+                        <select name="employment_status" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                            <option value="Employed">Employed</option>
+                            <option value="Unemployed">Unemployed</option>
+                            <option value="Self-Employed">Self-Employed</option>
+                            <option value="Higher Studies">Higher Studies</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Designation</label>
+                        <input type="text" name="designation" placeholder="Software Architect" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Company Name</label>
+                        <input type="text" name="company_name" placeholder="Google" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1 md:col-span-2">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Company Location</label>
+                        <input type="text" name="company_location" placeholder="Mountain View, CA" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    
+                    <!-- File upload with image preview -->
+                    <div class="space-y-1 md:col-span-2" x-data="{ photoPreview: null }">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Profile Photo</label>
+                        <div class="flex items-center space-x-4">
+                            <div class="w-16 h-16 rounded-xl border bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                                <template x-if="photoPreview">
+                                    <img :src="photoPreview" class="w-full h-full object-cover">
+                                </template>
+                                <template x-if="!photoPreview">
+                                    <i class="fa-solid fa-image text-slate-300 text-xl"></i>
+                                </template>
+                            </div>
+                            <input type="file" name="photo" accept="image/*" 
+                                   @change="const file = $event.target.files[0]; if(file) { const reader = new FileReader(); reader.onload = (e) => { photoPreview = e.target.result; }; reader.readAsDataURL(file); }"
+                                   class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t shrink-0">
+                    <button type="button" @click="addAlumniModalOpen = false" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-2.5 rounded-xl text-sm transition">Cancel</button>
+                    <button type="submit" class="bg-brand-blue hover:bg-brand-bluelight text-white font-extrabold px-6 py-2.5 rounded-xl text-sm transition shadow-md">Add Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Edit Alumni Modal -->
+    <div class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-brand-navy/60 backdrop-blur-sm animate-fade-in" 
+         x-show="editAlumniModalOpen" 
+         style="display: none;">
+        
+        <div class="bg-white rounded-3xl max-w-2xl w-full border border-slate-100 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+             @click.away="editAlumniModalOpen = false">
+            
+            <div class="bg-gradient-to-r from-brand-blue to-brand-navy px-6 py-4 flex justify-between items-center text-white shrink-0">
+                <h3 class="font-outfit font-extrabold text-xl text-brand-gold"><i class="fa-solid fa-pen-to-square mr-2"></i>Modify Alumni Record</h3>
+                <button @click="editAlumniModalOpen = false" class="text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form :action="`/admin/alumni/edit/${editAlumniData.id}`" method="POST" enctype="multipart/form-data" class="overflow-y-auto flex-grow p-6 space-y-6">
+                <!-- Inputs Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Roll Number *</label>
+                        <input type="text" name="rollnumber" required x-model="editAlumniData.rollnumber" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Full Name *</label>
+                        <input type="text" name="name" required x-model="editAlumniData.name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Graduation Year / Batch *</label>
+                        <input type="text" name="batch" required x-model="editAlumniData.batch" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Email Address *</label>
+                        <input type="email" name="email" required x-model="editAlumniData.email" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Phone Number</label>
+                        <input type="tel" name="phone" x-model="editAlumniData.phone" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Employment Status</label>
+                        <select name="employment_status" x-model="editAlumniData.employment_status" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                            <option value="Employed">Employed</option>
+                            <option value="Unemployed">Unemployed</option>
+                            <option value="Self-Employed">Self-Employed</option>
+                            <option value="Higher Studies">Higher Studies</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Designation</label>
+                        <input type="text" name="designation" x-model="editAlumniData.designation" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Company Name</label>
+                        <input type="text" name="company_name" x-model="editAlumniData.company_name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1 md:col-span-2">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Company Location</label>
+                        <input type="text" name="company_location" x-model="editAlumniData.company_location" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    
+                    <!-- File upload edit -->
+                    <div class="space-y-1 md:col-span-2" x-data="{ photoPreview: null }">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Update Profile Photo (Leave empty to keep existing)</label>
+                        <div class="flex items-center space-x-4">
+                            <div class="w-16 h-16 rounded-xl border bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 bg-white">
+                                <template x-if="photoPreview">
+                                    <img :src="photoPreview" class="w-full h-full object-cover">
+                                </template>
+                                <template x-if="!photoPreview">
+                                    <img :src="editAlumniData.photo_url || '/static/uploads/default_avatar.png'" class="w-full h-full object-cover">
+                                </template>
+                            </div>
+                            <input type="file" name="photo" accept="image/*" 
+                                   @change="const file = $event.target.files[0]; if(file) { const reader = new FileReader(); reader.onload = (e) => { photoPreview = e.target.result; }; reader.readAsDataURL(file); }"
+                                   class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t shrink-0">
+                    <button type="button" @click="editAlumniModalOpen = false" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-2.5 rounded-xl text-sm transition">Cancel</button>
+                    <button type="submit" class="bg-brand-blue hover:bg-brand-bluelight text-white font-extrabold px-6 py-2.5 rounded-xl text-sm transition shadow-md">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Modify Staff Modal -->
+    <div class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-brand-navy/60 backdrop-blur-sm" 
+         x-show="editStaffModalOpen" 
+         style="display: none;">
+        
+        <div class="bg-white rounded-3xl max-w-md w-full border border-slate-100 shadow-2xl overflow-hidden flex flex-col"
+             @click.away="editStaffModalOpen = false">
+            
+            <div class="bg-gradient-to-r from-brand-blue to-brand-navy px-6 py-4 flex justify-between items-center text-white shrink-0">
+                <h3 class="font-outfit font-extrabold text-xl text-brand-gold"><i class="fa-solid fa-user-gear mr-2"></i>Modify Staff Credentials</h3>
+                <button @click="editStaffModalOpen = false" class="text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form :action="`/admin/staff/modify/${editStaffData.id}`" method="POST" class="p-6 space-y-6 flex-grow">
+                <p class="text-xs text-slate-500 font-medium">Modifying privileges for staff member: <strong class="text-slate-800" x-text="editStaffData.name"></strong></p>
+                <div class="space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Phone Number</label>
+                        <input type="tel" name="phone" required x-model="editStaffData.phone" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Assigned System Role</label>
+                        <select name="role" required x-model="editStaffData.role" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                            <option value="Staff">Staff Member</option>
+                            <option value="Admin">System Administrator</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t">
+                    <button type="button" @click="editStaffModalOpen = false" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-2.5 rounded-xl text-sm transition">Cancel</button>
+                    <button type="submit" class="bg-brand-blue hover:bg-brand-bluelight text-white font-extrabold px-6 py-2.5 rounded-xl text-sm transition shadow-md">Modify Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Log Contribution Modal -->
+    <div class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-brand-navy/60 backdrop-blur-sm" 
+         x-show="addContributionModalOpen" 
+         style="display: none;">
+        
+        <div class="bg-white rounded-3xl max-w-lg w-full border border-slate-100 shadow-2xl overflow-hidden flex flex-col"
+             @click.away="addContributionModalOpen = false">
+            
+            <div class="bg-gradient-to-r from-brand-blue to-brand-navy px-6 py-4 flex justify-between items-center text-white shrink-0">
+                <h3 class="font-outfit font-extrabold text-xl text-brand-gold"><i class="fa-solid fa-hand-holding-dollar mr-2"></i>Log Alumni Contribution</h3>
+                <button @click="addContributionModalOpen = false" class="text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form action="{{ url_for('add_contribution') }}" method="POST" class="p-6 space-y-4 overflow-y-auto flex-grow max-h-[75vh]">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Select Alumni Donor *</label>
+                    <select name="alumni_id" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                        <option value="" disabled selected>Choose Alumni...</option>
+                        {% for alum in alumni %}
+                            <option value="{{ alum.id }}">{{ alum.name }} (Roll: {{ alum.rollnumber }}, Batch: {{ alum.batch }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Contribution Title *</label>
+                    <input type="text" name="title" required placeholder="E.g., Endowed Scholarship Fund, Guest Lecture Guide" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Contribution Date *</label>
+                        <input type="date" name="date" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Financial Amount (INR)</label>
+                        <input type="number" name="amount" placeholder="50000" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Support Category</label>
+                    <select name="type" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm">
+                        <option value="Financial Support">Financial Support</option>
+                        <option value="Guest Lecture / Mentorship">Guest Lecture / Mentorship</option>
+                        <option value="Placement Referral">Placement Referral</option>
+                        <option value="Infrastructure Aid">Infrastructure Aid</option>
+                        <option value="Other Engagement">Other Engagement</option>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Detailed Description</label>
+                    <textarea name="description" rows="3" placeholder="Additional notes about this engagement..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-blue/50 text-sm"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t">
+                    <button type="button" @click="addContributionModalOpen = false" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-2.5 rounded-xl text-sm transition">Cancel</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-2.5 rounded-xl text-sm transition shadow-md">Log Contribution</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: Dynamic Alumni Details & Contributions Modal -->
+    <div class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-brand-navy/60 backdrop-blur-sm" 
+         x-show="detailsModalOpen" 
+         style="display: none;">
+        
+        <div class="bg-white rounded-3xl max-w-2xl w-full border border-slate-100 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+             @click.away="detailsModalOpen = false">
+            
+            <div class="bg-gradient-to-r from-brand-blue to-brand-navy px-6 py-4 flex justify-between items-center text-white shrink-0">
+                <h3 class="font-outfit font-extrabold text-xl text-brand-gold">Full Profile & Contributions</h3>
+                <button @click="detailsModalOpen = false" class="text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto space-y-6 flex-grow">
+                <div x-show="detailsLoading" class="flex justify-center items-center py-12">
+                    <svg class="animate-spin h-8 w-8 text-brand-blue" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </div>
+                
+                <div x-show="!detailsLoading && activeAlumni" class="space-y-6">
+                    <div class="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6">
+                        <img :src="activeAlumni ? activeAlumni.photo_url : ''" class="w-24 h-24 rounded-2xl object-cover border-4 border-slate-100 shadow-md">
+                        <div class="text-center sm:text-left space-y-2">
+                            <h2 class="font-outfit font-extrabold text-2xl text-brand-navy" x-text="activeAlumni ? activeAlumni.name : ''"></h2>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-brand-gold/15 text-brand-navy border border-brand-gold/25 font-bold text-xs uppercase" x-text="activeAlumni ? `Batch of ${activeAlumni.batch}` : ''"></span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold" x-text="activeAlumni ? `Roll: ${activeAlumni.rollnumber}` : ''"></span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-brand-bluelight border border-blue-100 text-xs font-semibold" x-text="activeAlumni ? activeAlumni.employment_status : ''"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                        <div class="space-y-2 text-sm">
+                            <h4 class="font-outfit font-bold text-sm text-brand-blue border-b pb-1 uppercase tracking-wider">Professional Info</h4>
+                            <div class="flex justify-between"><span class="text-slate-400">Designation:</span><span class="font-semibold text-slate-800" x-text="activeAlumni ? activeAlumni.designation || '-' : ''"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Company:</span><span class="font-bold text-brand-blue" x-text="activeAlumni ? activeAlumni.company_name || '-' : ''"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Location:</span><span class="font-semibold text-slate-800" x-text="activeAlumni ? activeAlumni.company_location || '-' : ''"></span></div>
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <h4 class="font-outfit font-bold text-sm text-brand-blue border-b pb-1 uppercase tracking-wider">Contact Info</h4>
+                            <div class="flex justify-between"><span class="text-slate-400">Email:</span><span class="font-semibold text-brand-bluelight" x-text="activeAlumni ? activeAlumni.email : ''"></span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Phone:</span><span class="font-semibold text-slate-800" x-text="activeAlumni ? activeAlumni.phone || '-' : ''"></span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <h4 class="font-outfit font-bold text-sm text-brand-blue border-b pb-1 uppercase tracking-wider">Contribution History</h4>
+                        <div class="space-y-3">
+                            <template x-for="c in contributions" :key="c.id">
+                                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex justify-between items-center shadow-sm">
+                                    <div class="space-y-1">
+                                        <span class="text-xs text-brand-blue font-bold uppercase tracking-wider" x-text="c.type"></span>
+                                        <h5 class="text-sm font-semibold text-slate-900" x-text="c.title"></h5>
+                                        <p class="text-xs text-slate-400" x-text="`Date: ${c.date}`"></p>
+                                        <p class="text-xs text-slate-500" x-text="c.description"></p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-base font-outfit font-extrabold text-emerald-600" x-text="c.amount > 0 ? `INR ${c.amount}` : 'Non-Financial'"></span>
+                                    </div>
+                                </div>
+                            </template>
+                            <template x-if="contributions.length === 0">
+                                <p class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl">No recorded contributions or association events.</p>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-slate-50 px-6 py-4 flex justify-end border-t border-slate-100 shrink-0">
+                <button @click="detailsModalOpen = false" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-2 rounded-xl text-sm transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Server-side data for JS to prevent syntax errors with raw Jinja in script tags -->
+    <script type="application/json" id="alumni-data">{{ alumni_json | tojson | safe }}</script>
+    <script type="application/json" id="staff-data">{{ staff_json | tojson | safe }}</script>
+    <script type="application/json" id="contributions-data">{{ contributions_json | tojson | safe }}</script>
+
+</section>
+
+<script>
+    function adminDashboard() {
+        return {
+            activeTab: 'alumni',
+            
+            // Add Alumni Modal State
+            addAlumniModalOpen: false,
+            
+            // Edit Alumni Modal State
+            editAlumniModalOpen: false,
+            editAlumniData: {
+                id: '', rollnumber: '', name: '', batch: '', email: '', phone: '',
+                employment_status: 'Employed', designation: '', company_name: '', company_location: '', photo_url: ''
+            },
+            
+            // Edit Staff Modal State
+            editStaffModalOpen: false,
+            editStaffData: { id: '', name: '', phone: '', role: 'Staff' },
+            
+            // Log Contribution Modal State
+            addContributionModalOpen: false,
+            
+            // Details Modal State
+            detailsModalOpen: false,
+            detailsLoading: false,
+            activeAlumni: null,
+            contributions: [],
+            
+            // Local Lists from Jinja serialization for JS manipulation (optional helper)
+            alumni: [],
+            
+            init() {
+                // Parse items for helper count values from JSON blocks
+                this.alumni = JSON.parse(document.getElementById('alumni-data').textContent);
+                this.staff = JSON.parse(document.getElementById('staff-data').textContent);
+                this.contributions = JSON.parse(document.getElementById('contributions-data').textContent);
+            },
+            
+            openEditAlumni(alum) {
+                this.editAlumniData = { ...alum };
+                this.editAlumniModalOpen = true;
+            },
+            
+            openEditStaff(staff) {
+                this.editStaffData = { id: staff.id, name: staff.name, phone: staff.phone || '', role: staff.role };
+                this.editStaffModalOpen = true;
+            },
+            
+            viewDetails(id) {
+                this.detailsModalOpen = true;
+                this.detailsLoading = true;
+                this.activeAlumni = null;
+                this.contributions = [];
+                
+                fetch(`/api/alumni/${id}`)
+                    .then(res => {
+                        if (!res.ok) throw new Error('Details lookup failed');
+                        return res.json();
+                    })
+                    .then(data => {
+                        this.activeAlumni = data.alumni;
+                        this.contributions = data.contributions;
+                        this.detailsLoading = false;
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        this.detailsModalOpen = false;
+                        window.dispatchEvent(new CustomEvent('flash', {
+                            detail: { message: 'Failed to retrieve record.', category: 'error' }
+                        }));
+                    });
+            }
+        };
+    }
+</script>
+{% endblock %}

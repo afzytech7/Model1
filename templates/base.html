@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MEASI IT Alumni Portal{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#0B2545',      /* Primary institutional blue */
+                            bluelight: '#134074', /* Accent blue */
+                            navy: '#051b35',      /* Dark navy for footers/heros */
+                            gold: '#EEB902',      /* Primary institutional gold */
+                            goldlight: '#F4D35E', /* Light highlight gold */
+                            darkgold: '#c59300'   /* Premium dark gold */
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        outfit: ['Outfit', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Alpine.js for interactive components -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans flex flex-col min-h-screen">
+
+    <!-- Global Page Loader (Spinner) -->
+    <div id="loader" class="fixed inset-0 bg-brand-navy bg-opacity-70 z-50 flex items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-none">
+        <div class="flex flex-col items-center bg-white p-6 rounded-2xl shadow-2xl">
+            <svg class="animate-spin h-10 w-10 text-brand-blue" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span class="mt-4 font-outfit text-sm font-semibold text-brand-blue">Loading Portal...</span>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <nav class="sticky top-0 bg-brand-blue text-white shadow-xl z-40 border-b border-brand-gold/30 transition-all duration-300" 
+         x-data="{ mobileMenuOpen: false, scrolled: false }"
+         @scroll.window="scrolled = (window.pageYOffset > 20)"
+         :class="{ 'py-2 bg-brand-navy shadow-2xl': scrolled, 'py-4 bg-brand-blue': !scrolled }">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand Logo & Name -->
+                <a href="{{ url_for('index') }}" class="flex items-center space-x-3 group">
+                    <div class="w-11 h-11 bg-white rounded-lg flex items-center justify-center overflow-hidden border-2 border-brand-gold group-hover:scale-105 transition-transform duration-300">
+                        <i class="fa-solid fa-graduation-cap text-brand-blue text-2xl"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-outfit font-extrabold text-lg sm:text-xl tracking-tight text-white group-hover:text-brand-gold transition-colors duration-300">MEASI IT</span>
+                        <span class="text-xs text-slate-300 font-semibold tracking-wider uppercase">Alumni Directory</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Menu -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="{{ url_for('index') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:text-brand-gold hover:bg-white/5 transition duration-200"><i class="fa-solid fa-house mr-1"></i> Home</a>
+                    <a href="{{ url_for('directory') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-200 hover:text-brand-gold hover:bg-white/5 transition duration-200"><i class="fa-solid fa-users mr-1"></i> Directory</a>
+                    
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role == 'Admin' %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-gold hover:text-white hover:bg-white/5 transition duration-200"><i class="fa-solid fa-gauge-high mr-1"></i> Admin Panel</a>
+                        {% else %}
+                            <a href="{{ url_for('staff_dashboard') }}" class="px-3 py-2 rounded-lg text-sm font-semibold text-brand-gold hover:text-white hover:bg-white/5 transition duration-200"><i class="fa-solid fa-table-list mr-1"></i> Staff Panel</a>
+                        {% endif %}
+                        <div class="h-6 w-[1px] bg-slate-500/50 mx-2"></div>
+                        <span class="text-sm font-semibold text-slate-300 px-2"><i class="fa-solid fa-user-circle text-brand-gold mr-1"></i> {{ current_user.name }}</span>
+                        <a href="{{ url_for('logout') }}" class="ml-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg transition duration-200"><i class="fa-solid fa-right-from-bracket mr-1"></i> Logout</a>
+                    {% else %}
+                        <div class="h-6 w-[1px] bg-slate-500/50 mx-2"></div>
+                        <a href="{{ url_for('login') }}" class="px-3 py-2 text-sm font-semibold text-slate-200 hover:text-brand-gold hover:bg-white/5 transition duration-200"><i class="fa-solid fa-key mr-1"></i> Portal Login</a>
+                        <a href="{{ url_for('signup') }}" class="ml-2 bg-gradient-to-r from-brand-gold to-brand-goldlight text-brand-navy hover:brightness-110 px-5 py-2.5 rounded-lg text-sm font-bold shadow-lg hover:shadow-xl hover:-translate-y-[1px] active:translate-y-0 transition duration-200"><i class="fa-solid fa-user-plus mr-1"></i> Join Staff</a>
+                    {% endif %}
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="flex md:hidden">
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="text-slate-300 hover:text-white focus:outline-none p-2 rounded-lg hover:bg-white/10" aria-label="Toggle Menu">
+                        <i class="fa-solid" :class="mobileMenuOpen ? 'fa-xmark text-2xl' : 'fa-bars text-2xl'"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu Dropdown -->
+        <div class="md:hidden bg-brand-navy border-t border-slate-700" x-show="mobileMenuOpen" x-transition>
+            <div class="px-2 pt-2 pb-4 space-y-1 sm:px-3 text-base font-medium">
+                <a href="{{ url_for('index') }}" class="block px-3 py-2.5 rounded-lg text-slate-200 hover:text-brand-gold hover:bg-white/5"><i class="fa-solid fa-house w-6 text-center"></i> Home</a>
+                <a href="{{ url_for('directory') }}" class="block px-3 py-2.5 rounded-lg text-slate-200 hover:text-brand-gold hover:bg-white/5"><i class="fa-solid fa-users w-6 text-center"></i> Directory</a>
+                
+                {% if current_user.is_authenticated %}
+                    {% if current_user.role == 'Admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}" class="block px-3 py-2.5 rounded-lg text-brand-gold hover:text-white hover:bg-white/5"><i class="fa-solid fa-gauge-high w-6 text-center"></i> Admin Panel</a>
+                    {% else %}
+                        <a href="{{ url_for('staff_dashboard') }}" class="block px-3 py-2.5 rounded-lg text-brand-gold hover:text-white hover:bg-white/5"><i class="fa-solid fa-table-list w-6 text-center"></i> Staff Panel</a>
+                    {% endif %}
+                    <div class="border-t border-slate-700 my-2"></div>
+                    <span class="block px-3 py-2 text-sm text-slate-400 font-semibold"><i class="fa-solid fa-user-circle text-brand-gold mr-2"></i> {{ current_user.name }} ({{ current_user.role }})</span>
+                    <a href="{{ url_for('logout') }}" class="block px-3 py-2.5 mx-3 bg-red-600 hover:bg-red-700 text-white rounded-lg text-center font-bold shadow-md"><i class="fa-solid fa-right-from-bracket mr-2"></i> Logout</a>
+                {% else %}
+                    <div class="border-t border-slate-700 my-2"></div>
+                    <a href="{{ url_for('login') }}" class="block px-3 py-2.5 rounded-lg text-slate-200 hover:text-brand-gold hover:bg-white/5"><i class="fa-solid fa-key w-6 text-center"></i> Portal Login</a>
+                    <a href="{{ url_for('signup') }}" class="block px-3 py-2.5 mx-3 bg-gradient-to-r from-brand-gold to-brand-goldlight text-brand-navy hover:brightness-110 rounded-lg text-center font-bold shadow-md"><i class="fa-solid fa-user-plus mr-2"></i> Join Staff</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dynamic Content Container -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-navy text-slate-300 pt-16 pb-8 border-t border-brand-gold/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+                <!-- About Block -->
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-9 h-9 bg-white rounded flex items-center justify-center overflow-hidden border border-brand-gold">
+                            <i class="fa-solid fa-graduation-cap text-brand-blue text-lg"></i>
+                        </div>
+                        <span class="font-outfit font-extrabold text-lg tracking-tight text-white">MEASI IT Alumni</span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        MEASI Institute of Information Technology, established in Chennai, is a premier institution nurturing tech leaders of tomorrow. Connect, collaborate, and contribute with your alumni network.
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="font-outfit text-white font-bold text-base mb-4 border-b border-slate-700 pb-2">Quick Navigation</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="{{ url_for('index') }}" class="hover:text-brand-gold transition-colors duration-150"><i class="fa-solid fa-chevron-right text-xs mr-2 text-brand-gold/70"></i> Home</a></li>
+                        <li><a href="{{ url_for('directory') }}" class="hover:text-brand-gold transition-colors duration-150"><i class="fa-solid fa-chevron-right text-xs mr-2 text-brand-gold/70"></i> Search Directory</a></li>
+                        <li><a href="{{ url_for('login') }}" class="hover:text-brand-gold transition-colors duration-150"><i class="fa-solid fa-chevron-right text-xs mr-2 text-brand-gold/70"></i> Staff Portal Login</a></li>
+                        <li><a href="https://measiit.edu.in/" target="_blank" class="hover:text-brand-gold transition-colors duration-150"><i class="fa-solid fa-chevron-right text-xs mr-2 text-brand-gold/70"></i> MEASI Institute Web</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h3 class="font-outfit text-white font-bold text-base mb-4 border-b border-slate-700 pb-2">Contact Secretariat</h3>
+                    <ul class="space-y-3 text-sm text-slate-400">
+                        <li class="flex items-start"><i class="fa-solid fa-location-dot mt-1 mr-3 text-brand-gold"></i> Association Gardens, 87, Peters Road, Royapettah, Chennai - 600014, Tamil Nadu, India.</li>
+                        <li><i class="fa-solid fa-phone mr-3 text-brand-gold"></i> +91 44 2835 1050</li>
+                        <li><i class="fa-solid fa-envelope mr-3 text-brand-gold"></i> <a href="mailto:admin@measiit.edu.in" class="hover:underline">admin@measiit.edu.in</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="border-t border-slate-800 pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500">
+                <p>&copy; 2026 MEASI Institute of Information Technology. All rights reserved.</p>
+                <div class="flex space-x-6 mt-4 sm:mt-0">
+                    <a href="#" class="hover:text-brand-gold"><i class="fa-brands fa-facebook text-base"></i></a>
+                    <a href="#" class="hover:text-brand-gold"><i class="fa-brands fa-linkedin text-base"></i></a>
+                    <a href="#" class="hover:text-brand-gold"><i class="fa-brands fa-twitter text-base"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Premium Toast Alerts Engine via Alpine.js -->
+    <div x-data="toastManager" 
+         @flash.window="addToast($event.detail)"
+         class="fixed bottom-5 right-5 z-50 flex flex-col space-y-3 max-w-md w-full pointer-events-none">
+        
+        <template x-for="toast in toasts" :key="toast.id">
+            <div x-show="toast.visible" 
+                 x-transition:enter="transition ease-out duration-300 transform translate-y-2 opacity-0"
+                 x-transition:enter-start="translate-y-2 opacity-0"
+                 x-transition:enter-end="translate-y-0 opacity-100"
+                 x-transition:leave="transition ease-in duration-200 transform translate-x-5 opacity-0"
+                 class="p-4 rounded-xl shadow-2xl flex items-start space-x-3 pointer-events-auto border"
+                 :class="{
+                     'bg-green-50 border-green-200 text-green-800': toast.category === 'success',
+                     'bg-red-50 border-red-200 text-red-800': toast.category === 'error',
+                     'bg-yellow-50 border-yellow-200 text-yellow-800': toast.category === 'warning',
+                     'bg-blue-50 border-blue-200 text-blue-800': toast.category === 'info'
+                 }">
+                
+                <!-- Toast Icons -->
+                <div class="flex-shrink-0">
+                    <i class="fa-solid text-lg" :class="{
+                        'fa-circle-check text-green-500': toast.category === 'success',
+                        'fa-circle-xmark text-red-500': toast.category === 'error',
+                        'fa-triangle-exclamation text-yellow-500': toast.category === 'warning',
+                        'fa-circle-info text-blue-500': toast.category === 'info'
+                    }"></i>
+                </div>
+                
+                <!-- Message -->
+                <div class="flex-grow">
+                    <p class="text-sm font-semibold" x-text="toast.message"></p>
+                </div>
+                
+                <!-- Close Button -->
+                <button @click="removeToast(toast.id)" class="text-slate-400 hover:text-slate-600 transition-colors">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+        </template>
+    </div>
+
+    <!-- Push initial Flask Flash messages to Alpine -->
+    <script type="application/json" id="flashed-messages">
+        {{ get_flashed_messages(with_categories=true) | tojson }}
+    </script>
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('toastManager', () => ({
+                toasts: [],
+                addToast(toast) {
+                    const id = Date.now() + Math.random().toString(36).substr(2, 5);
+                    this.toasts.push({
+                        id: id,
+                        message: toast.message,
+                        category: toast.category || 'info',
+                        visible: true
+                    });
+                    
+                    // Auto dismiss after 5 seconds
+                    setTimeout(() => {
+                        this.removeToast(id);
+                    }, 5000);
+                },
+                removeToast(id) {
+                    const idx = this.toasts.findIndex(t => t.id === id);
+                    if (idx !== -1) {
+                        this.toasts[idx].visible = false;
+                        // Keep item in array for transition to complete, then clean up
+                        setTimeout(() => {
+                            this.toasts = this.toasts.filter(t => t.id !== id);
+                        }, 300);
+                    }
+                }
+            }));
+        });
+
+        // Trigger flash alerts from Jinja session data
+        window.addEventListener('DOMContentLoaded', () => {
+            const flashedEl = document.getElementById('flashed-messages');
+            if (flashedEl) {
+                try {
+                    const messages = JSON.parse(flashedEl.textContent || '[]');
+                    messages.forEach(([category, message]) => {
+                        window.dispatchEvent(new CustomEvent('flash', {
+                            detail: { message: message, category: category }
+                        }));
+                    });
+                } catch (e) {
+                    console.error('Error parsing flashed messages:', e);
+                }
+            }
+        });
+    </script>
+    
+    <!-- Main JS Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
